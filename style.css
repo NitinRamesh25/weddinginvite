@@ -38,8 +38,15 @@ h1,h2,p{font-weight:inherit;text-wrap:balance}
 .nm{font:400 132px/170px var(--script);color:#8c0f1e;text-shadow:0 0 28px #fff8e6,0 3px 0 rgba(255,220,150,.8)}
 .n1{top:620px;transition-delay:5s}.am{top:808px;font:400 68px/80px var(--script);color:#a86d0c;transition-delay:5.5s}.n2{top:906px;transition-delay:5.9s}
 
-#door-btn{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;cursor:pointer;z-index:4;-webkit-tap-highlight-color:transparent}
-.open #door-btn{display:none}
+/* Circular Golden Open Button with Pulsating Rings */
+#door-btn{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,224,132,.85);background:transparent;box-shadow:0 0 14px rgba(255,204,80,.45);cursor:pointer;z-index:5;transition:opacity .45s ease,transform .45s ease;-webkit-tap-highlight-color:transparent}
+#door-btn:before,#door-btn:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,224,132,.85);box-shadow:0 0 14px rgba(255,204,80,.55);pointer-events:none;animation:goldPulse 2.4s cubic-bezier(.22,.61,.36,1) infinite}
+#door-btn:after{animation-delay:1.2s}
+#door-btn span{position:relative;z-index:1;font:700 13px/1 var(--caps);letter-spacing:.22em;text-indent:.22em;text-transform:uppercase;color:#ffe084;text-shadow:0 1px 8px rgba(30,6,0,.95),0 0 12px rgba(255,204,80,.55)}
+#door-btn:hover{transform:translate(-50%,-50%) scale(1.06)}
+#door-btn:active{transform:translate(-50%,-50%) scale(.96)}
+@keyframes goldPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.62);opacity:0}}
+.open #door-btn{opacity:0;transform:translate(-50%,-50%) scale(1.18);pointer-events:none}
 
 /* Top Floating Audio Control */
 #topbar{position:fixed;z-index:8;top:12px;right:calc((100% - var(--col))/2 + 12px);display:flex;align-items:center;pointer-events:none;transition:transform .35s,opacity .35s}
@@ -49,8 +56,9 @@ h1,h2,p{font-weight:inherit;text-wrap:balance}
 #topbar #snd svg{width:18px;height:18px;display:block;margin:auto}
 #topbar #snd .w{transition:opacity .2s}#topbar #snd[aria-pressed="false"] .w{opacity:0}#topbar #snd .x{opacity:0}#topbar #snd[aria-pressed="false"] .x{opacity:1}
 
-/* Bottom Scroll Indicator */
-#down{position:absolute;left:50%;bottom:16px;width:96px;margin-left:-48px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6;opacity:1;pointer-events:auto;cursor:pointer;background:none;border:0;color:#fff;padding:6px 0}
+/* Bottom Scroll Indicator (Appears after doors open) */
+#down{position:absolute;left:50%;bottom:16px;width:96px;margin-left:-48px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease;cursor:pointer;background:none;border:0;color:#fff;padding:6px 0}
+.ready #down{opacity:1;pointer-events:auto;transform:none}
 #down span{font:600 11px/1 var(--caps);letter-spacing:.4em;text-indent:.4em;text-transform:uppercase;text-shadow:0 1px 8px rgba(40,8,0,.95),0 0 3px rgba(40,8,0,.9)}
 #down i{position:relative;display:block;width:2px;height:46px;border-radius:2px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.75));box-shadow:0 0 8px rgba(40,8,0,.55);overflow:visible}
 #down i:after{content:"";position:absolute;left:-3px;top:0;width:8px;height:8px;border-radius:50%;background:#ffe39a;box-shadow:0 0 12px 3px rgba(255,200,80,.9);animation:drip 1.9s cubic-bezier(.5,0,.3,1) infinite}
@@ -106,7 +114,8 @@ h1,h2,p{font-weight:inherit;text-wrap:balance}
 #replay .rg{width:calc(var(--cq)*13);height:calc(var(--cq)*13);display:grid;place-items:center;border-radius:50%;border:1.5px solid #c9962f;box-shadow:0 0 0 4px rgba(201,150,47,.12),0 5px 14px rgba(90,40,0,.22);background:radial-gradient(circle,rgba(255,250,235,.7),rgba(255,250,235,0) 70%);transition:transform .5s}
 #replay:hover .rg{transform:rotate(-200deg)}#replay:active .rg{transform:rotate(-360deg)}
 #replay svg{width:42%;height:42%}
-#door-btn:focus-visible,#down:focus-visible,#topbar button:focus-visible,.act:focus-visible,#replay:focus-visible{outline:3px solid #ffcf4a;outline-offset:4px;border-radius:8px}
+#door-btn:focus-visible,#down:focus-visible,#topbar button:focus-visible,.act:focus-visible,#replay:focus-visible{outline:3px solid #ffcf4a;outline-offset:4px;border-radius:50%}
+#down:focus-visible,#topbar button:focus-visible,.act:focus-visible,#replay:focus-visible{border-radius:8px}
 
 .card,#save .sv2{--cq:1cqw}
 @supports not (width:1cqw){.card{--cq:calc(var(--col)*.0088)}#save .sv2{--cq:calc(var(--col)*.0076)}}

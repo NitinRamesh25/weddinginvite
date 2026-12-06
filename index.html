@@ -6,7 +6,7 @@
 <title>Dr. Anjana &amp; Nitin | Wedding Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Great+Vibes&amp;display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Great+Vibes&amp;display=block">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
     <div id="doors"><img class="door" id="dl" src="img/doorL.webp" alt=""><img class="door" id="dr" src="img/doorR.webp" alt=""></div>
     <img id="entrance" src="img/entrance.webp" alt="">
   </div>
-  <button id="door-btn" type="button" aria-label="Open entrance doors"></button>
+  <button id="door-btn" type="button" aria-label="Open entrance doors"><span>Open</span></button>
   <button id="down" type="button" aria-label="Scroll to the invitation"><span>Scroll</span><i></i></button>
 </section>
 
@@ -166,12 +166,11 @@ function openDoors(){
   if(hero.classList.contains('open')) return;
   hero.classList.add('open');
   if(want && bgm.paused) music(true);
-  doneTimer=setTimeout(()=>hero.classList.add('done'),calm?100:5200);
+  doneTimer=setTimeout(()=>hero.classList.add('ready','done'),calm?100:4600);
 }
 
 $('#door-btn').addEventListener('click',openDoors);
 $('#down').addEventListener('click',()=>{
-  openDoors();
   $('#invitation').scrollIntoView({behavior:calm?'auto':'smooth'});
 });
 
@@ -189,7 +188,7 @@ if('IntersectionObserver' in window){
 $('#replay').addEventListener('click',()=>{
   clearTimeout(doneTimer);
   hero.classList.add('reset');
-  hero.classList.remove('open','done');
+  hero.classList.remove('open','ready','done');
   void hero.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.remove('reset')));
   scrollTo(0,0);
