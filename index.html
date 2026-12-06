@@ -109,7 +109,7 @@
   </div>
 </div>
 
-<audio id="bgm" src="img/bgm.mp3" loop preload="none"></audio>
+<audio id="bgm" src="img/bgm.mp3" loop preload="auto"></audio>
 <canvas id="petals" aria-hidden="true"></canvas>
 <script>
 (()=>{
@@ -128,25 +128,46 @@ function fit(){
 }
 let fr=0; addEventListener('resize',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit)}); fit();
 
-const bgm=$('#bgm'), snd=$('#snd'); let want=true;
+const bgm=$('#bgm'), snd=$('#snd');
+let want=true, fadeTimer=0;
+
+function cleanupUnlock(){
+  ['click','touchstart','pointerdown','keydown'].forEach(ev=>removeEventListener(ev,unlockAudio,true));
+}
+
 function music(on){
+  clearInterval(fadeTimer);
   want=on;
   snd.setAttribute('aria-pressed',String(on));
   if(on){
-    bgm.volume=0;
     const p=bgm.play();
     if(p) p.then(()=>{
+      cleanupUnlock();
       let v=0;
-      const f=setInterval(()=>{v=Math.min(.8,v+.05);bgm.volume=v;if(v>=.8)clearInterval(f)},120);
-    }).catch(()=>snd.setAttribute('aria-pressed','false'));
+      bgm.volume=0;
+      fadeTimer=setInterval(()=>{
+        v=Math.min(.8,v+.05);
+        bgm.volume=v;
+        if(v>=.8) clearInterval(fadeTimer);
+      },120);
+    }).catch(()=>{
+      want=false;
+      snd.setAttribute('aria-pressed','false');
+    });
   } else {
+    cleanupUnlock();
     bgm.pause();
   }
 }
-snd.addEventListener('click',()=>music(!want));
 
-const unlockAudio=()=>{if(want&&bgm.paused)music(true)};
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{once:true,passive:true}));
+function unlockAudio(e){
+  if(e && e.target && e.target.closest && e.target.closest('#snd')) return;
+  if(bgm.paused) music(true);
+}
+['click','touchstart','pointerdown','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+
+snd.addEventListener('click',()=>music(!want));
+music(true);
 
 let openTimer, doneTimer, io;
 function openDoors(){
