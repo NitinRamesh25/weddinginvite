@@ -131,10 +131,6 @@ let fr=0; addEventListener('resize',()=>{cancelAnimationFrame(fr);fr=requestAnim
 const bgm=$('#bgm'), snd=$('#snd');
 let want=true, fadeTimer=0;
 
-function cleanupUnlock(){
-  ['click','touchstart','pointerdown','keydown'].forEach(ev=>removeEventListener(ev,unlockAudio,true));
-}
-
 function music(on){
   clearInterval(fadeTimer);
   want=on;
@@ -142,7 +138,6 @@ function music(on){
   if(on){
     const p=bgm.play();
     if(p) p.then(()=>{
-      cleanupUnlock();
       let v=0;
       bgm.volume=0;
       fadeTimer=setInterval(()=>{
@@ -151,34 +146,29 @@ function music(on){
         if(v>=.8) clearInterval(fadeTimer);
       },120);
     }).catch(()=>{
-      want=false;
       snd.setAttribute('aria-pressed','false');
     });
   } else {
-    cleanupUnlock();
     bgm.pause();
   }
 }
 
-function unlockAudio(e){
-  if(e && e.target && e.target.closest && e.target.closest('#snd')) return;
-  if(bgm.paused) music(true);
-}
-['click','touchstart','pointerdown','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+snd.addEventListener('click',()=>{
+  if(!want || bgm.paused){
+    music(true);
+  } else {
+    music(false);
+  }
+});
 
-snd.addEventListener('click',()=>music(!want));
-music(true);
-
-let openTimer, doneTimer, io;
+let doneTimer, io;
 function openDoors(){
   if(hero.classList.contains('open')) return;
-  clearTimeout(openTimer);
   hero.classList.add('open');
-  if(want&&bgm.paused) music(true);
+  if(want && bgm.paused) music(true);
   doneTimer=setTimeout(()=>hero.classList.add('done'),calm?100:5200);
 }
 
-openTimer=setTimeout(openDoors,calm?100:900);
 $('#door-btn').addEventListener('click',openDoors);
 $('#down').addEventListener('click',()=>{
   openDoors();
@@ -197,15 +187,11 @@ if('IntersectionObserver' in window){
 }
 
 $('#replay').addEventListener('click',()=>{
-  clearTimeout(openTimer);
   clearTimeout(doneTimer);
   hero.classList.add('reset');
   hero.classList.remove('open','done');
   void hero.offsetWidth;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    hero.classList.remove('reset');
-    openTimer=setTimeout(openDoors,calm?100:900);
-  }));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.remove('reset')));
   scrollTo(0,0);
   watch();
 });
